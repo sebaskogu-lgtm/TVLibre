@@ -9,9 +9,6 @@ import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.ListRowPresenter
 import androidx.leanback.widget.OnItemViewClickedListener
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.Row
-import androidx.leanback.widget.RowPresenter
 import androidx.lifecycle.lifecycleScope
 import com.sebatech.tvlibre.R
 import com.sebatech.tvlibre.data.Channel
@@ -20,10 +17,15 @@ import com.sebatech.tvlibre.player.PlaybackActivity
 import kotlinx.coroutines.launch
 
 /**
- * Pantalla principal: una fila por país, con los canales de TV abierta / IPTV
- * legal disponibles en cada una.
+ * Pantalla principal para TV: una fila por cada combinación país + categoría
+ * (ej: "🇦🇷 Argentina · ⚽ Sports", "🇲🇽 México · 📰 News"), con los canales de
+ * TV abierta / IPTV legal disponibles en cada una.
  */
 class MainFragment : BrowseSupportFragment() {
+
+    companion object {
+        private const val OTHER_CATEGORY = "Otros"
+    }
 
     private val repository = ChannelRepository()
     private val rowsAdapter = ArrayObjectAdapter(ListRowPresenter())
@@ -45,24 +47,39 @@ class MainFragment : BrowseSupportFragment() {
         loadChannels()
     }
 
+    private fun setLoading(isLoading: Boolean) {
+        (activity as? MainActivity)?.setLoading(isLoading)
+    }
+
     private fun loadChannels() {
-        Toast.makeText(requireContext(), getString(R.string.loading), Toast.LENGTH_SHORT).show()
+        setLoading(true)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val countryRows = runCatching { repository.loadAllCountries() }
+            val result = runCatching { repository.loadAllCountries() }
+            setLoading(false)
 
-            countryRows.onSuccess { rows ->
+            result.onSuccess { rows ->
                 if (rows.isEmpty()) {
                     Toast.makeText(requireContext(), getString(R.string.error_loading), Toast.LENGTH_LONG).show()
                     return@onSuccess
                 }
                 rowsAdapter.clear()
                 val cardPresenter = ChannelCardPresenter()
+                var headerId = 0L
+
                 rows.forEach { row ->
-                    val listRowAdapter = ArrayObjectAdapter(cardPresenter)
-                    row.channels.forEach { listRowAdapter.add(it) }
-                    val header = HeaderItem(row.countryCode.hashCode().toLong(), row.countryName)
-                    rowsAdapter.add(ListRow(header, listRowAdapter))
+                    // Agrupa los canales del país por categoría (group-title del M3U).
+                    val byCategory = row.channels
+                        .groupBy { it.group?.trim().takeUnless { g -> g.isNullOrBlank() } ?: OTHER_CATEGORY }
+                        .toSortedMap(compareBy({ it == OTHER_CATEGORY }, { it }))
+
+                    byCategory.forEach { (category, channels) ->
+                        val listRowAdapter = ArrayObjectAdapter(cardPresenter)
+                        channels.forEach { listRowAdapter.add(it) }
+                        val icon = CategoryIcons.iconFor(category)
+                        val header = HeaderItem(headerId++, "${row.countryName} · $icon $category")
+                        rowsAdapter.add(ListRow(header, listRowAdapter))
+                    }
                 }
             }.onFailure {
                 Toast.makeText(requireContext(), getString(R.string.error_loading), Toast.LENGTH_LONG).show()

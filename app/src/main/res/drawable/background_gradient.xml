@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo con degradé sutil en vez de un color plano, para que la grilla
+     de canales se vea menos "chata". -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="90"
+        android:startColor="#1A2433"
+        android:centerColor="#111823"
+        android:endColor="#0A0E14" />
+</shape>

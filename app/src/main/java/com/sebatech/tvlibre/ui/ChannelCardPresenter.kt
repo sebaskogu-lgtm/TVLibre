@@ -1,14 +1,18 @@
 package com.sebatech.tvlibre.ui
 
-import android.graphics.Color
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.leanback.widget.ImageCardView
 import androidx.leanback.widget.Presenter
+import com.sebatech.tvlibre.R
 import com.sebatech.tvlibre.data.Channel
+import com.squareup.picasso.Callback
 import com.squareup.picasso.Picasso
 
 /**
  * Presenter de Leanback que dibuja cada canal como una tarjeta con logo y nombre.
+ * Cuando el canal no trae logo (muy común en IPTV), usa un placeholder prolijo
+ * (ver PlaceholderArt) en vez de dejar la tarjeta vacía.
  */
 class ChannelCardPresenter : Presenter() {
 
@@ -18,14 +22,11 @@ class ChannelCardPresenter : Presenter() {
     }
 
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
-        val cardView = object : ImageCardView(parent.context) {
-            override fun setSelected(selected: Boolean) {
-                super.setSelected(selected)
-            }
-        }
+        val cardView = ImageCardView(parent.context)
         cardView.isFocusable = true
         cardView.isFocusableInTouchMode = true
-        cardView.setBackgroundColor(Color.parseColor("#161B22"))
+        cardView.setBackgroundColor(ContextCompat.getColor(parent.context, R.color.surface))
+        cardView.setInfoAreaBackgroundColor(ContextCompat.getColor(parent.context, R.color.card_info_bg))
         cardView.setMainImageDimensions(CARD_WIDTH, CARD_HEIGHT)
         return ViewHolder(cardView)
     }
@@ -42,9 +43,14 @@ class ChannelCardPresenter : Presenter() {
                 .load(channel.logoUrl)
                 .resize(CARD_WIDTH, CARD_HEIGHT)
                 .centerInside()
-                .into(cardView.mainImageView)
+                .into(cardView.mainImageView, object : Callback {
+                    override fun onSuccess() {}
+                    override fun onError(e: Exception?) {
+                        cardView.mainImage = PlaceholderArt.drawable(channel.name, CARD_WIDTH, CARD_HEIGHT)
+                    }
+                })
         } else {
-            cardView.mainImage = null
+            cardView.mainImage = PlaceholderArt.drawable(channel.name, CARD_WIDTH, CARD_HEIGHT)
         }
     }
 

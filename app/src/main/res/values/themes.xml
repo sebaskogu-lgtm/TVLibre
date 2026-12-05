@@ -2,6 +2,7 @@
 <resources>
     <style name="Theme.TvLibre" parent="Theme.Leanback">
         <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@drawable/background_gradient</item>
         <item name="defaultBrandColor">@color/surface</item>
         <item name="defaultBrandColorDark">@color/background</item>
         <item name="defaultSearchColor">@color/surface</item>

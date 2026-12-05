@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="background">#0D1117</color>
+    <color name="background_light">#161F2C</color>
     <color name="surface">#161B22</color>
     <color name="accent">#2EA6FF</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#9DA7B3</color>
+
+    <!-- Paleta para las tarjetas sin logo (placeholder con inicial del canal) -->
+    <color name="card_placeholder_1">#2EA6FF</color>
+    <color name="card_placeholder_2">#FF6B6B</color>
+    <color name="card_placeholder_3">#4ECDC4</color>
+    <color name="card_placeholder_4">#FFB64D</color>
+    <color name="card_placeholder_5">#9B6BFF</color>
+    <color name="card_placeholder_6">#45D483</color>
+    <color name="card_info_bg">#1C2330</color>
 </resources>

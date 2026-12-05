@@ -40,6 +40,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.4")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
 
     // Reproductor de video (HLS / TS / MP4)
     implementation("androidx.media3:media3-exoplayer:1.4.0")
