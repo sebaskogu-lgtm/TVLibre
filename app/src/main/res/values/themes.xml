@@ -2,9 +2,11 @@
 <resources>
     <style name="Theme.TvLibre" parent="Theme.Leanback">
         <item name="android:colorBackground">@color/background</item>
-        <item name="browseErrorColor">@color/accent</item>
         <item name="defaultBrandColor">@color/surface</item>
+        <item name="defaultBrandColorDark">@color/background</item>
         <item name="defaultSearchColor">@color/surface</item>
+        <item name="defaultSearchIconColor">@color/accent</item>
+        <item name="defaultSearchBrightColor">@color/accent</item>
     </style>
 
     <style name="Theme.TvLibre.Player" parent="Theme.AppCompat.NoActionBar">
