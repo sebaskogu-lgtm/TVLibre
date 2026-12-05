@@ -1,14 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fallback para dispositivos pre-API 26 (sin iconos adaptativos) -->
+<!-- Fallback para dispositivos pre-API 26 (sin íconos adaptativos):
+     mismo diseño que el ícono adaptativo, pero en un solo vector. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#0D1117"
-        android:pathData="M0,0h108v108h-108z" />
+
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:startColor="#15202E"
+                android:endColor="#0A0E14" />
+        </aapt:attr>
+    </path>
+
     <path
         android:fillColor="#2EA6FF"
-        android:pathData="M20,34 L88,34 L88,46 L60,46 L60,84 L48,84 L48,46 L20,46 Z" />
+        android:pathData="M44,75 L48,86 L44,86 Z" />
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M64,75 L60,86 L64,86 Z" />
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M28,30 h52 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-52 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,42 L68,54 L48,66 Z" />
 </vector>

@@ -1,18 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Banner para el launcher de Android TV (320x180dp). Placeholder simple con el
-     logo "TV" — reemplazar por arte final cuando quieras pulir la marca. -->
+<!-- Banner para el launcher de Android TV (320x180dp): mismo ícono + wordmark "FriTV". -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp"
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
-    <path
-        android:fillColor="#0D1117"
-        android:pathData="M0,0h320v180h-320z" />
+
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="320"
+                android:endY="180"
+                android:startColor="#15202E"
+                android:endColor="#0A0E14" />
+        </aapt:attr>
+    </path>
+
+    <!-- Patitas del televisor -->
+    <path android:fillColor="#2EA6FF" android:pathData="M100,118 L106,134 L100,134 Z" />
+    <path android:fillColor="#2EA6FF" android:pathData="M128,118 L122,134 L128,134 Z" />
+
+    <!-- Cuerpo / pantalla del televisor -->
     <path
         android:fillColor="#2EA6FF"
-        android:pathData="M60,70 L180,70 L180,90 L135,90 L135,140 L105,140 L105,90 L60,90 Z" />
+        android:pathData="M78,58 h52 a8,8 0 0 1 8,8 v48 a8,8 0 0 1 -8,8 h-52 a8,8 0 0 1 -8,-8 v-48 a8,8 0 0 1 8,-8 z" />
+
+    <!-- Botón de play -->
+    <path android:fillColor="#FFFFFF" android:pathData="M98,74 L126,90 L98,106 Z" />
+
+    <!-- Wordmark "FriTV" -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M190,70 L215,140 L228,140 L253,70 L240,70 L221,125 L203,70 Z" />
+        android:pathData="M165,70 h30 v9 h-20 v14 h17 v9 h-17 v22 h-10 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M203,70 h10 v54 h-10 Z" />
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M220,70 h10.5 L240,108 L249.5,70 H260 L244.5,124 H235.5 Z" />
 </vector>

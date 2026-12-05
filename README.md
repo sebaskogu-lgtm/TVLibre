@@ -1,8 +1,8 @@
-# TV Libre
+# FriTV
 
-App para Android TV / Google TV que muestra canales de **TV abierta y señales
-gratuitas legales** de Argentina, México, Chile, Colombia, Estados Unidos e
-Israel.
+App para Android TV / Google TV (y celular) que muestra canales de **TV abierta
+y señales gratuitas legales** de Argentina, México, Chile, Colombia, Estados
+Unidos e Israel, organizados por país y categoría (Deportes, Noticias, etc).
 
 ## ¿De dónde salen los canales?
 

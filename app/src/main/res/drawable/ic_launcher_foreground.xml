@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figura del ícono: un televisor con botón de play adentro.
+    Centrada en la "zona segura" (66dp) del canvas de 108dp que exige
+    Android para íconos adaptativos, para que no la recorten.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Patitas del televisor -->
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M44,75 L48,86 L44,86 Z" />
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M64,75 L60,86 L64,86 Z" />
+
+    <!-- Cuerpo / pantalla del televisor -->
+    <path
+        android:fillColor="#2EA6FF"
+        android:pathData="M28,30 h52 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-52 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z" />
+
+    <!-- Botón de play, blanco, centrado en la pantalla -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,42 L68,54 L48,66 Z" />
+</vector>
