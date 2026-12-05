@@ -2,6 +2,8 @@ package com.sebatech.tvlibre.player
 
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.view.KeyEvent
+import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -13,43 +15,48 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.sebatech.tvlibre.R
+import com.sebatech.tvlibre.data.Channel
 
 /**
- * Reproduce el stream de un canal de TV abierta / IPTV legal con ExoPlayer,
- * usando los controles estándar (compatibles con el mando a distancia de Android TV).
+ * Reproduce el stream de un canal de TV abierta / IPTV legal con ExoPlayer.
+ *
+ * Soporta "zapping": recibe la lista completa de canales de la fila/sección
+ * desde la que se abrió, y permite pasar al anterior/siguiente con los
+ * botones en pantalla o con las teclas de canal del control remoto.
  */
 @OptIn(UnstableApi::class)
 class PlaybackActivity : AppCompatActivity() {
 
     companion object {
-        const val EXTRA_STREAM_URL = "extra_stream_url"
-        const val EXTRA_CHANNEL_NAME = "extra_channel_name"
+        const val EXTRA_CHANNEL_LIST = "extra_channel_list"
+        const val EXTRA_CHANNEL_INDEX = "extra_channel_index"
     }
 
     private var player: ExoPlayer? = null
+    private lateinit var channels: List<Channel>
+    private var currentIndex: Int = 0
+
+    private lateinit var nameLabel: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         setContentView(R.layout.activity_playback)
 
-        val streamUrl = intent.getStringExtra(EXTRA_STREAM_URL)
-        val channelName = intent.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty()
+        @Suppress("UNCHECKED_CAST")
+        val list = intent.getSerializableExtra(EXTRA_CHANNEL_LIST) as? ArrayList<Channel>
 
-        findViewById<TextView>(R.id.channel_name_label).text = channelName
-
-        if (streamUrl.isNullOrBlank()) {
+        if (list.isNullOrEmpty()) {
             Toast.makeText(this, getString(R.string.error_playback), Toast.LENGTH_LONG).show()
             finish()
             return
         }
+        channels = list
+        currentIndex = intent.getIntExtra(EXTRA_CHANNEL_INDEX, 0).coerceIn(0, channels.size - 1)
 
-        initPlayer(streamUrl)
-    }
+        nameLabel = findViewById(R.id.channel_name_label)
 
-    private fun initPlayer(streamUrl: String) {
         val playerView = findViewById<PlayerView>(R.id.player_view)
-
         val exoPlayer = ExoPlayer.Builder(this).build()
         player = exoPlayer
         playerView.player = exoPlayer
@@ -64,10 +71,41 @@ class PlaybackActivity : AppCompatActivity() {
             }
         })
 
-        val mediaItem = MediaItem.fromUri(streamUrl)
-        exoPlayer.setMediaItem(mediaItem)
+        findViewById<Button>(R.id.btn_prev_channel).setOnClickListener { previousChannel() }
+        findViewById<Button>(R.id.btn_next_channel).setOnClickListener { nextChannel() }
+
+        playChannelAt(currentIndex)
+    }
+
+    private fun playChannelAt(index: Int) {
+        currentIndex = index
+        val channel = channels[currentIndex]
+        nameLabel.text = channel.name
+
+        val exoPlayer = player ?: return
+        exoPlayer.setMediaItem(MediaItem.fromUri(channel.streamUrl))
         exoPlayer.playWhenReady = true
         exoPlayer.prepare()
+    }
+
+    private fun nextChannel() {
+        playChannelAt((currentIndex + 1) % channels.size)
+    }
+
+    private fun previousChannel() {
+        playChannelAt((currentIndex - 1 + channels.size) % channels.size)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_CHANNEL_UP -> {
+                nextChannel(); true
+            }
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                previousChannel(); true
+            }
+            else -> super.onKeyDown(keyCode, event)
+        }
     }
 
     override fun onStop() {

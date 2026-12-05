@@ -14,12 +14,12 @@ import android.graphics.drawable.BitmapDrawable
 object PlaceholderArt {
 
     private val COLORS = intArrayOf(
-        Color.parseColor("#2EA6FF"),
-        Color.parseColor("#FF6B6B"),
-        Color.parseColor("#4ECDC4"),
-        Color.parseColor("#FFB64D"),
-        Color.parseColor("#9B6BFF"),
-        Color.parseColor("#45D483")
+        Color.parseColor("#0A84FF"),
+        Color.parseColor("#FF453A"),
+        Color.parseColor("#64D2FF"),
+        Color.parseColor("#FF9F0A"),
+        Color.parseColor("#BF5AF2"),
+        Color.parseColor("#30D158")
     )
 
     fun drawable(name: String, widthPx: Int, heightPx: Int): BitmapDrawable {

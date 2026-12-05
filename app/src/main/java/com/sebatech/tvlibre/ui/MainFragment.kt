@@ -38,9 +38,13 @@ class MainFragment : BrowseSupportFragment() {
         isHeadersTransitionOnBackEnabled = true
         adapter = rowsAdapter
 
-        onItemViewClickedListener = OnItemViewClickedListener { _, item, _, _ ->
-            if (item is Channel) {
-                openPlayback(item)
+        onItemViewClickedListener = OnItemViewClickedListener { _, item, _, row ->
+            val listRow = row as? ListRow
+            if (item is Channel && listRow != null) {
+                val rowAdapter = listRow.adapter
+                val channelsInRow = (0 until rowAdapter.size()).map { rowAdapter.get(it) as Channel }
+                val index = channelsInRow.indexOf(item).coerceAtLeast(0)
+                openPlayback(channelsInRow, index)
             }
         }
 
@@ -87,10 +91,10 @@ class MainFragment : BrowseSupportFragment() {
         }
     }
 
-    private fun openPlayback(channel: Channel) {
+    private fun openPlayback(channels: List<Channel>, index: Int) {
         val intent = Intent(requireContext(), PlaybackActivity::class.java).apply {
-            putExtra(PlaybackActivity.EXTRA_STREAM_URL, channel.streamUrl)
-            putExtra(PlaybackActivity.EXTRA_CHANNEL_NAME, channel.name)
+            putExtra(PlaybackActivity.EXTRA_CHANNEL_LIST, ArrayList(channels))
+            putExtra(PlaybackActivity.EXTRA_CHANNEL_INDEX, index)
         }
         startActivity(intent)
     }

@@ -1,5 +1,7 @@
 package com.sebatech.tvlibre.data
 
+import java.io.Serializable
+
 /**
  * Representa un canal de TV abierta / IPTV legal.
  *
@@ -17,7 +19,7 @@ data class Channel(
     val group: String?,
     val streamUrl: String,
     val countryCode: String
-)
+) : Serializable
 
 /**
  * Agrupa los canales de un país para mostrarlos como una fila en la pantalla principal.

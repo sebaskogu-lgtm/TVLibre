@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo con degradé sutil en vez de un color plano, para que la grilla
-     de canales se vea menos "chata". -->
+<!-- Fondo: negro puro con un apenas perceptible degradé hacia gris oscuro,
+     look limpio en vez de un gradiente de color marcado. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="90"
-        android:startColor="#1A2433"
-        android:centerColor="#111823"
-        android:endColor="#0A0E14" />
+        android:startColor="#1C1C1E"
+        android:centerColor="#0D0D0E"
+        android:endColor="#000000" />
 </shape>

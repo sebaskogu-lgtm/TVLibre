@@ -14,18 +14,18 @@
                 android:startY="0"
                 android:endX="320"
                 android:endY="180"
-                android:startColor="#15202E"
-                android:endColor="#0A0E14" />
+                android:startColor="#1C1C1E"
+                android:endColor="#000000" />
         </aapt:attr>
     </path>
 
     <!-- Patitas del televisor -->
-    <path android:fillColor="#2EA6FF" android:pathData="M100,118 L106,134 L100,134 Z" />
-    <path android:fillColor="#2EA6FF" android:pathData="M128,118 L122,134 L128,134 Z" />
+    <path android:fillColor="#0A84FF" android:pathData="M100,118 L106,134 L100,134 Z" />
+    <path android:fillColor="#0A84FF" android:pathData="M128,118 L122,134 L128,134 Z" />
 
     <!-- Cuerpo / pantalla del televisor -->
     <path
-        android:fillColor="#2EA6FF"
+        android:fillColor="#0A84FF"
         android:pathData="M78,58 h52 a8,8 0 0 1 8,8 v48 a8,8 0 0 1 -8,8 h-52 a8,8 0 0 1 -8,-8 v-48 a8,8 0 0 1 8,-8 z" />
 
     <!-- Botón de play -->
@@ -39,6 +39,6 @@
         android:fillColor="#FFFFFF"
         android:pathData="M203,70 h10 v54 h-10 Z" />
     <path
-        android:fillColor="#2EA6FF"
+        android:fillColor="#0A84FF"
         android:pathData="M220,70 h10.5 L240,108 L249.5,70 H260 L244.5,124 H235.5 Z" />
 </vector>

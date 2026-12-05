@@ -15,7 +15,7 @@ import com.squareup.picasso.Picasso
 /** Fila horizontal de canales (dentro de una sección) para la UI de celular. */
 class ChannelRowAdapter(
     private val channels: List<Channel>,
-    private val onClick: (Channel) -> Unit
+    private val onClick: (channels: List<Channel>, index: Int) -> Unit
 ) : RecyclerView.Adapter<ChannelRowAdapter.ChannelViewHolder>() {
 
     companion object {
@@ -37,7 +37,7 @@ class ChannelRowAdapter(
     override fun onBindViewHolder(holder: ChannelViewHolder, position: Int) {
         val channel = channels[position]
         holder.name.text = channel.name
-        holder.itemView.setOnClickListener { onClick(channel) }
+        holder.itemView.setOnClickListener { onClick(channels, position) }
 
         if (!channel.logoUrl.isNullOrBlank()) {
             Picasso.get()

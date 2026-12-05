@@ -12,7 +12,7 @@ import com.sebatech.tvlibre.data.Channel
 /** Lista vertical de secciones (país + categoría), cada una con su fila horizontal de canales. */
 class PhoneSectionAdapter(
     private val sections: List<PhoneSection>,
-    private val onChannelClick: (Channel) -> Unit
+    private val onChannelClick: (channels: List<Channel>, index: Int) -> Unit
 ) : RecyclerView.Adapter<PhoneSectionAdapter.SectionViewHolder>() {
 
     inner class SectionViewHolder(view: View) : RecyclerView.ViewHolder(view) {
