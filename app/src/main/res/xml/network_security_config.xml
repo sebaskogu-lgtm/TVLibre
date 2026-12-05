@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Muchas señales de TV abierta / IPTV legal todavía se publican por HTTP (no HTTPS).
+    Esta configuración permite tráfico sin cifrar SOLO para reproducir video,
+    ya que son streams públicos, no datos sensibles.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

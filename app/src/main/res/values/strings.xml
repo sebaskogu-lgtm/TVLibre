@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Libre</string>
+    <string name="loading">Cargando canales…</string>
+    <string name="error_loading">No se pudieron cargar los canales. Revisá tu conexión.</string>
+    <string name="retry">Reintentar</string>
+    <string name="error_playback">No se pudo reproducir este canal ahora mismo.</string>
+</resources>
