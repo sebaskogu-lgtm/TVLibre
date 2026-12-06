@@ -38,9 +38,29 @@ class ChannelRepository {
         )
 
         private const val BASE_URL = "https://iptv-org.github.io/iptv/countries/"
+        private const val CACHE_MS = 10 * 60 * 1000L // 10 minutos
+
+        @Volatile
+        private var cachedRows: List<CountryRow>? = null
+
+        @Volatile
+        private var cachedAt: Long = 0L
     }
 
     suspend fun loadAllCountries(): List<CountryRow> = withContext(Dispatchers.IO) {
+        val cached = cachedRows
+        if (cached != null && System.currentTimeMillis() - cachedAt < CACHE_MS) {
+            return@withContext cached
+        }
+        val fresh = fetchAll()
+        if (fresh.isNotEmpty()) {
+            cachedRows = fresh
+            cachedAt = System.currentTimeMillis()
+        }
+        fresh
+    }
+
+    private suspend fun fetchAll(): List<CountryRow> = withContext(Dispatchers.IO) {
         COUNTRIES.map { country ->
             async {
                 val channels = runCatching { fetchCountry(country.code) }
