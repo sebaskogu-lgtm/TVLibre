@@ -7,20 +7,22 @@ import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 
 /**
- * Genera una imagen placeholder (color + inicial del canal) para usar cuando
- * un canal no tiene logo. La usan tanto la UI de TV (Leanback) como la de
- * celular, para que ambas se vean consistentes.
+ * Genera la imagen placeholder (fondo oscuro apagado + inicial del canal en
+ * gris claro) para cuando un canal no tiene logo. Paleta sobria, estilo Apple:
+ * nada de bloques de colores saturados.
  */
 object PlaceholderArt {
 
     private val COLORS = intArrayOf(
-        Color.parseColor("#0A84FF"),
-        Color.parseColor("#FF453A"),
-        Color.parseColor("#64D2FF"),
-        Color.parseColor("#FF9F0A"),
-        Color.parseColor("#BF5AF2"),
-        Color.parseColor("#30D158")
+        Color.parseColor("#2E3A4A"), // azul grisáceo apagado
+        Color.parseColor("#3A3A3E"), // gris neutro
+        Color.parseColor("#43382E"), // marrón apagado
+        Color.parseColor("#2E4438"), // verde apagado
+        Color.parseColor("#3E3444"), // violeta apagado
+        Color.parseColor("#44322E")  // terracota apagado
     )
+
+    private val TEXT_COLOR = Color.parseColor("#AEAEB2")
 
     fun drawable(name: String, widthPx: Int, heightPx: Int): BitmapDrawable {
         return BitmapDrawable(null, bitmap(name, widthPx, heightPx))
@@ -36,10 +38,9 @@ object PlaceholderArt {
 
         val initial = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = Color.WHITE
-            textSize = heightPx * 0.45f
+            this.color = TEXT_COLOR
+            textSize = heightPx * 0.38f
             textAlign = Paint.Align.CENTER
-            isFakeBoldText = true
         }
         val textY = (heightPx / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
         canvas.drawText(initial, widthPx / 2f, textY, textPaint)
