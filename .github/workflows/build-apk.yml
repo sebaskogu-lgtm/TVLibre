@@ -26,6 +26,11 @@ jobs:
       - name: Dar permisos al gradlew
         run: chmod +x gradlew
 
+      - name: Generar banner de TV (logo FriTV) desde texto base64
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          base64 -d app/banner.b64 > app/src/main/res/drawable-nodpi/app_banner.png
+
       - name: Compilar APK debug
         run: ./gradlew assembleDebug --no-daemon
 
