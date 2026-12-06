@@ -32,7 +32,7 @@ app/src/main/java/com/sebatech/tvlibre/
 2. El workflow `.github/workflows/build-apk.yml` ya está incluido: se dispara
    solo con cada `push` a `main`.
 3. Entrá a la pestaña **Actions** del repo, abrí la corrida más reciente, y
-   descargá el artefacto `TVLibre-debug-apk` → `app-debug.apk`.
+   descargá el artefacto `FriTV-debug-apk` → `app-debug.apk`.
 
 ### Opción B: Android Studio (en tu PC)
 
@@ -56,5 +56,4 @@ app/src/main/java/com/sebatech/tvlibre/
 
 - Agregar EPG (guía de programación) usando `iptv-org/epg`.
 - Favoritos / últimos canales vistos.
-- Pantalla de "canal caído, reintentando" más prolija.
-- Ícono y banner definitivos (hoy son un placeholder simple).
+- Ícono y banner definitivos (propuesta en revisión).
