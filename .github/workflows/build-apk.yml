@@ -2,7 +2,7 @@ name: Compilar APK de TV Libre
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, mejoras-fritv ]
     paths-ignore:
       - 'releases/**'
   workflow_dispatch: {}
@@ -32,16 +32,16 @@ jobs:
       - name: Subir APK como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: TVLibre-debug-apk
+          name: FriTV-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publicar APK dentro del repo (releases/)
         run: |
           mkdir -p releases
-          cp app/build/outputs/apk/debug/app-debug.apk releases/TVLibre-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk releases/FriTV-debug.apk
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add releases/TVLibre-debug.apk
+          git add releases/FriTV-debug.apk
           if ! git diff --cached --quiet; then
             git commit -m "APK compilado automaticamente [skip ci]"
             git push
