@@ -3,6 +3,10 @@ package com.sebatech.tvlibre.data
 /** Filtros combinables: país + categoría + subcategoría. null = sin filtrar. */
 object ChannelFilter {
 
+    /** Nombre de la subcategoría; si repite el de la categoría, se muestra como "Variado". */
+    fun label(m: CategoryMapper.Mapped): String =
+        if (m.subName == m.macroName) "Variado" else m.subName
+
     private fun rowsFor(rows: List<CountryRow>, country: String?) =
         if (country == null) rows else rows.filter { it.countryName == country }
 
@@ -14,9 +18,11 @@ object ChannelFilter {
             row.channels.forEach { ch ->
                 CategoryMapper.mapGroup(ch.group)
                     .filter { it.macroKey == macro }
-                    .forEach { found[it.subKey] = it.subName }
+                    .forEach { found[it.subKey] = label(it) }
             }
         }
+        // Una sola subcategoría solo repetiría la categoría: no se muestra la fila.
+        if (found.size <= 1) return emptyList()
         return found.entries.sortedBy { it.value }.map { it.key to it.value }
     }
 
