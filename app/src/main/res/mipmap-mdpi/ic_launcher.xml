@@ -1,35 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fallback para dispositivos pre-API 26 (sin íconos adaptativos):
-     mismo diseño que el ícono adaptativo, pero en un solo vector. -->
+<!-- Fallback pre-API 26: logo FriTV (variante A) en un solo vector -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <path android:pathData="M0,0h108v108h-108z">
-        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+    <path
+        android:fillColor="#0A0A0C"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:pathData="M43,37 L43,71 L72,54 Z"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6">
+        <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="0"
-                android:startY="0"
-                android:endX="108"
-                android:endY="108"
-                android:startColor="#1C1C1E"
-                android:endColor="#000000" />
+                android:startX="40"
+                android:startY="34"
+                android:endX="74"
+                android:endY="74"
+                android:startColor="#0A84FF"
+                android:endColor="#64D2FF" />
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="40"
+                android:startY="34"
+                android:endX="74"
+                android:endY="74"
+                android:startColor="#0A84FF"
+                android:endColor="#64D2FF" />
         </aapt:attr>
     </path>
-
-    <path
-        android:fillColor="#0A84FF"
-        android:pathData="M44,75 L48,86 L44,86 Z" />
-    <path
-        android:fillColor="#0A84FF"
-        android:pathData="M64,75 L60,86 L64,86 Z" />
-    <path
-        android:fillColor="#0A84FF"
-        android:pathData="M28,30 h52 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-52 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M48,42 L68,54 L48,66 Z" />
 </vector>
