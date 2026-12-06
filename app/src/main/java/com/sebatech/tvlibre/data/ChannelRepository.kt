@@ -52,7 +52,7 @@ class ChannelRepository {
         if (cached != null && System.currentTimeMillis() - cachedAt < CACHE_MS) {
             return@withContext cached
         }
-        val fresh = fetchAll()
+        val fresh = fetchAll().let { runCatching { LogoFallback.fill(it) }.getOrDefault(it) }
         if (fresh.isNotEmpty()) {
             cachedRows = fresh
             cachedAt = System.currentTimeMillis()
