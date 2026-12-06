@@ -7,6 +7,7 @@
     <string name="error_playback">No se pudo reproducir este canal ahora mismo.</string>
     <string name="todos">Todos</string>
     <string name="todas">Todas</string>
+    <string name="todas_sub">Todas las subcategorías</string>
     <string name="buscar">Buscar canal</string>
     <string name="buscar_corto">Buscar</string>
     <string name="sin_resultados">Sin resultados para tu búsqueda</string>
