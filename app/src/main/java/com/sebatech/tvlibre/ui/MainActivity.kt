@@ -16,8 +16,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.sebatech.tvlibre.R
+import com.sebatech.tvlibre.data.CategoryMapper
 import com.sebatech.tvlibre.data.Channel
 import com.sebatech.tvlibre.data.ChannelRepository
+import com.sebatech.tvlibre.data.CountryRow
 import com.sebatech.tvlibre.player.PlaybackActivity
 import com.sebatech.tvlibre.ui.phone.PhoneSection
 import com.sebatech.tvlibre.ui.phone.PhoneSectionAdapter
@@ -25,24 +27,33 @@ import kotlinx.coroutines.launch
 
 /**
  * Punto de entrada único. Si el dispositivo es un Android TV / Google TV,
- * muestra la navegación con filas (Leanback, pensada para control remoto).
- * Si es un celular/tablet, muestra una lista con scroll vertical y un menú
- * para filtrar por país, pensada para tocar con el dedo.
+ * muestra la navegación con filas (Leanback, pensada para control remoto)
+ * con barra de categorías arriba. Si es un celular/tablet, lista vertical
+ * con filtros combinables de país y categoría.
  */
 class MainActivity : FragmentActivity() {
 
     companion object {
-        private const val OTHER_CATEGORY = "Otros"
-        private const val FILTER_ALL = "Todos"
+        private const val FILTER_ALL = "__all__"
     }
 
     private lateinit var loadingSpinner: ProgressBar
     private val repository = ChannelRepository()
 
-    private var allSections: List<PhoneSection> = emptyList()
+    // Estado TV
+    private var mainFragment: MainFragment? = null
+    private var tvChipsContainer: LinearLayout? = null
+    private var tvSelectedMacro: String? = null
+
+    // Estado celular
+    private var countryRows: List<CountryRow> = emptyList()
     private var selectedCountry: String = FILTER_ALL
-    private lateinit var sectionsAdapterRecycler: RecyclerView
+    private var selectedMacro: String? = null
+    private var countryNames: List<String> = emptyList()
+    private var macroOptions: List<Pair<String, String>> = emptyList()
+    private lateinit var sectionsRecycler: RecyclerView
     private lateinit var countryFilterContainer: LinearLayout
+    private lateinit var macroFilterContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,10 +61,16 @@ class MainActivity : FragmentActivity() {
         if (isTelevision()) {
             setContentView(R.layout.activity_main_tv)
             loadingSpinner = findViewById(R.id.loading_spinner)
+            tvChipsContainer = findViewById(R.id.tv_chips_container)
             if (savedInstanceState == null) {
+                val fragment = MainFragment()
+                mainFragment = fragment
                 supportFragmentManager.beginTransaction()
-                    .replace(R.id.main_browse_fragment, MainFragment())
+                    .replace(R.id.main_browse_fragment, fragment)
                     .commitNow()
+            } else {
+                mainFragment = supportFragmentManager
+                    .findFragmentById(R.id.main_browse_fragment) as? MainFragment
             }
         } else {
             setContentView(R.layout.activity_main_phone)
@@ -72,10 +89,53 @@ class MainActivity : FragmentActivity() {
         loadingSpinner.visibility = if (isLoading) View.VISIBLE else View.GONE
     }
 
+    // ---------- TV ----------
+
+    /** Lo llama MainFragment cuando terminó de cargar los canales. */
+    fun onTvMacrosReady(macros: List<Pair<String, String>>) {
+        val container = tvChipsContainer ?: return
+        container.removeAllViews()
+
+        val options = mutableListOf<Pair<String, String?>>()
+        options.add(getString(R.string.todas) to null)
+        macros.forEach { (key, name) -> options.add(name to key) }
+
+        options.forEach { (label, key) ->
+            val chip = LayoutInflater.from(this)
+                .inflate(R.layout.item_country_filter, container, false) as TextView
+            chip.text = label
+            chip.isSelected = key == tvSelectedMacro
+            chip.setOnClickListener {
+                tvSelectedMacro = key
+                refreshTvChipSelection(container, options)
+                mainFragment?.setMacroFilter(key)
+            }
+            container.addView(chip)
+        }
+    }
+
+    private fun refreshTvChipSelection(
+        container: LinearLayout,
+        options: List<Pair<String, String?>>
+    ) {
+        for (i in 0 until container.childCount) {
+            val chip = container.getChildAt(i) as? TextView ?: continue
+            chip.isSelected = options.getOrNull(i)?.second == tvSelectedMacro
+        }
+    }
+
+    // ---------- Celular ----------
+
     private fun setupPhoneUi() {
-        sectionsAdapterRecycler = findViewById(R.id.sections_recycler)
-        sectionsAdapterRecycler.layoutManager = LinearLayoutManager(this)
+        sectionsRecycler = findViewById(R.id.sections_recycler)
+        sectionsRecycler.layoutManager = LinearLayoutManager(this)
         countryFilterContainer = findViewById(R.id.country_filter_container)
+        macroFilterContainer = findViewById(R.id.macro_filter_container)
+
+        findViewById<TextView>(R.id.search_button).setOnClickListener {
+            startActivity(Intent(this, SearchActivity::class.java))
+        }
+
         setLoading(true)
 
         lifecycleScope.launch {
@@ -87,21 +147,18 @@ class MainActivity : FragmentActivity() {
                     Toast.makeText(this@MainActivity, getString(R.string.error_loading), Toast.LENGTH_LONG).show()
                     return@onSuccess
                 }
+                countryRows = rows
+                countryNames = rows.map { it.countryName }
 
-                val sections = mutableListOf<PhoneSection>()
+                val macroKeys = mutableSetOf<String>()
                 rows.forEach { row ->
-                    val byCategory = row.channels
-                        .groupBy { it.group?.trim().takeUnless { g -> g.isNullOrBlank() } ?: OTHER_CATEGORY }
-                        .toSortedMap(compareBy({ it == OTHER_CATEGORY }, { it }))
-
-                    byCategory.forEach { (category, channels) ->
-                        val icon = CategoryIcons.iconFor(category)
-                        sections.add(PhoneSection(row.countryName, "${row.countryName} · $icon $category", channels))
+                    row.channels.forEach { channel ->
+                        CategoryMapper.mapGroup(channel.group).forEach { macroKeys.add(it.macroKey) }
                     }
                 }
-                allSections = sections
+                macroOptions = CategoryMapper.orderedMacros(macroKeys)
 
-                buildCountryFilter(rows.map { it.countryName })
+                buildFilterChips()
                 renderSections()
             }.onFailure {
                 Toast.makeText(this@MainActivity, getString(R.string.error_loading), Toast.LENGTH_LONG).show()
@@ -109,38 +166,106 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun buildCountryFilter(countryNames: List<String>) {
+    private fun buildFilterChips() {
+        // País
         countryFilterContainer.removeAllViews()
-        val options = listOf(FILTER_ALL) + countryNames
-
-        options.forEach { optionName ->
+        val countryOptions = listOf(getString(R.string.todos)) + countryNames
+        countryOptions.forEach { name ->
             val chip = LayoutInflater.from(this)
                 .inflate(R.layout.item_country_filter, countryFilterContainer, false) as TextView
-            chip.text = optionName
-            chip.isSelected = optionName == selectedCountry
+            chip.text = name
+            val key = if (name == getString(R.string.todos)) FILTER_ALL else name
+            chip.isSelected = key == selectedCountry
             chip.setOnClickListener {
-                selectedCountry = optionName
-                refreshFilterSelection()
+                selectedCountry = key
+                refreshChips(countryFilterContainer, countryOptions.size) { i ->
+                    (if (i == 0) FILTER_ALL else countryOptions[i]) == selectedCountry
+                }
                 renderSections()
             }
             countryFilterContainer.addView(chip)
         }
+
+        // Categoría
+        macroFilterContainer.removeAllViews()
+        val todas = getString(R.string.todas)
+        val macroLabels = listOf(todas) + macroOptions.map { it.second }
+        macroLabels.forEachIndexed { index, label ->
+            val chip = LayoutInflater.from(this)
+                .inflate(R.layout.item_country_filter, macroFilterContainer, false) as TextView
+            chip.text = label
+            val key: String? = if (index == 0) null else macroOptions[index - 1].first
+            chip.isSelected = key == selectedMacro
+            chip.setOnClickListener {
+                selectedMacro = key
+                for (i in 0 until macroFilterContainer.childCount) {
+                    val c = macroFilterContainer.getChildAt(i) as? TextView ?: continue
+                    val k: String? = if (i == 0) null else macroOptions[i - 1].first
+                    c.isSelected = k == selectedMacro
+                }
+                renderSections()
+            }
+            macroFilterContainer.addView(chip)
+        }
     }
 
-    private fun refreshFilterSelection() {
-        for (i in 0 until countryFilterContainer.childCount) {
-            val chip = countryFilterContainer.getChildAt(i) as TextView
-            chip.isSelected = chip.text.toString() == selectedCountry
+    private fun refreshChips(container: LinearLayout, count: Int, isSel: (Int) -> Boolean) {
+        for (i in 0 until minOf(count, container.childCount)) {
+            (container.getChildAt(i) as? TextView)?.isSelected = isSel(i)
         }
     }
 
     private fun renderSections() {
-        val filtered = if (selectedCountry == FILTER_ALL) {
-            allSections
+        val rows = if (selectedCountry == FILTER_ALL) {
+            countryRows
         } else {
-            allSections.filter { it.countryName == selectedCountry }
+            countryRows.filter { it.countryName == selectedCountry }
         }
-        sectionsAdapterRecycler.adapter = PhoneSectionAdapter(filtered) { channels, index ->
+
+        val sections = mutableListOf<PhoneSection>()
+        rows.forEach { row ->
+            if (selectedMacro == null) {
+                // Vista general: secciones país + macrocategoría
+                val byMacro = linkedMapOf<String, Pair<String, MutableList<Channel>>>()
+                row.channels.forEach { channel ->
+                    CategoryMapper.mapGroup(channel.group).forEach { mapped ->
+                        val entry = byMacro.getOrPut(mapped.macroKey) {
+                            mapped.macroName to mutableListOf()
+                        }
+                        if (entry.second.none { it.streamUrl == channel.streamUrl }) {
+                            entry.second.add(channel)
+                        }
+                    }
+                }
+                CategoryMapper.orderedMacros(byMacro.keys).forEach { (key, name) ->
+                    sections.add(
+                        PhoneSection(row.countryName, "${row.countryName} · $name", byMacro.getValue(key).second)
+                    )
+                }
+            } else {
+                // Categoría elegida: secciones país + subcategoría
+                val bySub = linkedMapOf<String, Pair<String, MutableList<Channel>>>()
+                row.channels.forEach { channel ->
+                    CategoryMapper.mapGroup(channel.group)
+                        .filter { it.macroKey == selectedMacro }
+                        .forEach { mapped ->
+                            val entry = bySub.getOrPut(mapped.subKey) {
+                                mapped.subName to mutableListOf()
+                            }
+                            if (entry.second.none { it.streamUrl == channel.streamUrl }) {
+                                entry.second.add(channel)
+                            }
+                        }
+                }
+                bySub.entries.sortedBy { it.value.first }.forEach { (_, entry) ->
+                    sections.add(
+                        PhoneSection(row.countryName, "${row.countryName} · ${entry.first}", entry.second)
+                    )
+                }
+            }
+        }
+
+        sectionsRecycler.adapter = PhoneSectionAdapter(sections) { channels, index ->
             openPlayback(channels, index)
         }
     }
