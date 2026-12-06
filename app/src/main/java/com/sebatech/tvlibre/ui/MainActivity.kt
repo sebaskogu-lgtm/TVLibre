@@ -111,12 +111,13 @@ class MainActivity : FragmentActivity() {
         container: LinearLayout,
         options: List<Pair<String?, String>>,
         selected: String?,
+        layoutRes: Int = R.layout.item_country_filter,
         onSelect: (String?) -> Unit
     ) {
         container.removeAllViews()
         options.forEach { (key, label) ->
             val chip = LayoutInflater.from(this)
-                .inflate(R.layout.item_country_filter, container, false) as TextView
+                .inflate(layoutRes, container, false) as TextView
             chip.text = label
             chip.isSelected = key == selected
             chip.setOnClickListener {
@@ -152,7 +153,8 @@ class MainActivity : FragmentActivity() {
         fillChips(
             mc,
             listOf<Pair<String?, String>>(null to getString(R.string.todas)) + tvMacros.map { it.first to it.second },
-            fMacro
+            fMacro,
+            R.layout.item_filter_macro
         ) { fMacro = it; fSub = null; applyTvFilters() }
         val subs = mainFragment?.availableSubs(fCountry, fMacro).orEmpty()
         if (fMacro == null || subs.isEmpty()) {
@@ -162,7 +164,8 @@ class MainActivity : FragmentActivity() {
             fillChips(
                 sc,
                 listOf<Pair<String?, String>>(null to getString(R.string.todas_sub)) + subs.map { it.first to it.second },
-                fSub
+                fSub,
+                R.layout.item_filter_sub
             ) { fSub = it; applyTvFilters() }
         }
     }
@@ -219,7 +222,8 @@ class MainActivity : FragmentActivity() {
         fillChips(
             macroFilterContainer,
             listOf<Pair<String?, String>>(null to getString(R.string.todas)) + macroOptions.map { it.first to it.second },
-            fMacro
+            fMacro,
+            R.layout.item_filter_macro
         ) { fMacro = it; fSub = null; applyPhoneFilters() }
         val subs = ChannelFilter.subs(countryRows, fCountry, fMacro)
         if (fMacro == null || subs.isEmpty()) {
@@ -229,7 +233,8 @@ class MainActivity : FragmentActivity() {
             fillChips(
                 subFilterContainer,
                 listOf<Pair<String?, String>>(null to getString(R.string.todas_sub)) + subs.map { it.first to it.second },
-                fSub
+                fSub,
+                R.layout.item_filter_sub
             ) { fSub = it; applyPhoneFilters() }
         }
         renderResults()
@@ -252,7 +257,7 @@ class MainActivity : FragmentActivity() {
         fSub?.let { k ->
             ChannelFilter.subs(countryRows, fCountry, fMacro).firstOrNull { it.first == k }?.let { parts.add(it.second) }
         }
-        resultsTitle.text = parts.joinToString(" · ") + " · " + channels.size + " canales"
+        resultsTitle.text = parts.distinct().joinToString(" · ") + " · " + channels.size + " canales"
         resultsTitle.visibility = View.VISIBLE
         sectionsRecycler.visibility = View.GONE
         gridRecycler.visibility = View.VISIBLE
