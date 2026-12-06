@@ -38,7 +38,11 @@ object M3uParser {
                     pendingGroup = attrRegex.findAll(line)
                         .firstOrNull { it.groupValues[1].equals("group-title", ignoreCase = true) }
                         ?.groupValues?.get(2)
-                    pendingName = nameRegex.find(line)?.groupValues?.get(1)?.trim().orEmpty()
+                    // El nombre viene tras la última coma que sigue a un atributo entre comillas
+                    // (los user-agent pueden traer comas, ej. "KHTML, like Gecko").
+                    pendingName = if (line.contains("\","))
+                        line.substringAfterLast("\",").trim()
+                    else nameRegex.find(line)?.groupValues?.get(1)?.trim().orEmpty()
                 }
 
                 line.startsWith("#") -> {
@@ -68,4 +72,4 @@ object M3uParser {
         }
         return channels
     }
-}
+                                  }
