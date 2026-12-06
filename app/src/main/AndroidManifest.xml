@@ -33,6 +33,11 @@
         </activity>
 
         <activity
+            android:name=".ui.SearchActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TvLibre.Search" />
+
+        <activity
             android:name=".player.PlaybackActivity"
             android:exported="false"
             android:screenOrientation="landscape"
