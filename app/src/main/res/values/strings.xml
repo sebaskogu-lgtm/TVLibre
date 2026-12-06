@@ -5,4 +5,14 @@
     <string name="error_loading">No se pudieron cargar los canales. Revisá tu conexión.</string>
     <string name="retry">Reintentar</string>
     <string name="error_playback">No se pudo reproducir este canal ahora mismo.</string>
+    <string name="todos">Todos</string>
+    <string name="todas">Todas</string>
+    <string name="buscar">Buscar canal</string>
+    <string name="buscar_corto">Buscar</string>
+    <string name="sin_resultados">Sin resultados para tu búsqueda</string>
+    <string name="sin_senal_titulo">Temporalmente sin señal</string>
+    <string name="sin_senal_reintentando">Reintentando automáticamente…</string>
+    <string name="sin_senal_badge">Sin señal</string>
+    <string name="canal_anterior">◀  Anterior</string>
+    <string name="canal_siguiente">Siguiente  ▶</string>
 </resources>
