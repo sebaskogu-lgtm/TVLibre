@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.sebatech.tvlibre.R
 import com.sebatech.tvlibre.data.CategoryMapper
 import com.sebatech.tvlibre.data.Channel
+import com.sebatech.tvlibre.data.ChannelFilter
 import com.sebatech.tvlibre.data.ChannelRepository
 import com.sebatech.tvlibre.data.CountryRow
 import com.sebatech.tvlibre.player.PlaybackActivity
@@ -33,6 +34,8 @@ class MainFragment : BrowseSupportFragment() {
 
     private var countryRows: List<CountryRow> = emptyList()
     private var macroFilter: String? = null
+    private var countryFilter: String? = null
+    private var subFilter: String? = null
 
     override fun onViewCreated(view: android.view.View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -77,7 +80,7 @@ class MainFragment : BrowseSupportFragment() {
                 }
                 countryRows = rows
                 renderRows()
-                (activity as? MainActivity)?.onTvMacrosReady(availableMacros())
+                (activity as? MainActivity)?.onTvDataReady(countryNames(), availableMacros())
             }.onFailure {
                 Toast.makeText(requireContext(), getString(R.string.error_loading), Toast.LENGTH_LONG).show()
             }
@@ -95,10 +98,16 @@ class MainFragment : BrowseSupportFragment() {
         return CategoryMapper.orderedMacros(keys)
     }
 
-    /** Llamado desde la barra de chips. null = Todas. */
-    fun setMacroFilter(macroKey: String?) {
-        if (macroFilter == macroKey) return
-        macroFilter = macroKey
+    fun countryNames(): List<String> = countryRows.map { it.countryName }
+
+    fun availableSubs(country: String?, macro: String?) = ChannelFilter.subs(countryRows, country, macro)
+
+    /** Llamado desde las barras de chips. null = sin filtro. */
+    fun setFilters(country: String?, macro: String?, sub: String?) {
+        if (countryFilter == country && macroFilter == macro && subFilter == sub) return
+        countryFilter = country
+        macroFilter = macro
+        subFilter = sub
         renderRows()
     }
 
@@ -108,7 +117,8 @@ class MainFragment : BrowseSupportFragment() {
         val cardPresenter = ChannelCardPresenter()
         var headerId = 0L
 
-        countryRows.forEach { row ->
+        val rows = if (countryFilter == null) countryRows else countryRows.filter { it.countryName == countryFilter }
+        rows.forEach { row ->
             if (macroFilter == null) {
                 // Vista general: una fila por país + macrocategoría.
                 val byMacro = linkedMapOf<String, Pair<String, MutableList<Channel>>>()
@@ -127,11 +137,11 @@ class MainFragment : BrowseSupportFragment() {
                     addRow(cardPresenter, headerId++, "${row.countryName} · $macroName", channels)
                 }
             } else {
-                // Categoría elegida: las filas bajan a país + subcategoría.
+                // Categoría elegida: filas por país + subcategoría (o solo la subcategoría elegida).
                 val bySub = linkedMapOf<String, Pair<String, MutableList<Channel>>>()
                 row.channels.forEach { channel ->
                     CategoryMapper.mapGroup(channel.group)
-                        .filter { it.macroKey == macroFilter }
+                        .filter { it.macroKey == macroFilter && (subFilter == null || it.subKey == subFilter) }
                         .forEach { mapped ->
                             val entry = bySub.getOrPut(mapped.subKey) {
                                 mapped.subName to mutableListOf()
