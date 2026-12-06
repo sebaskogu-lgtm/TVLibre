@@ -144,7 +144,7 @@ class MainFragment : BrowseSupportFragment() {
                         .filter { it.macroKey == macroFilter && (subFilter == null || it.subKey == subFilter) }
                         .forEach { mapped ->
                             val entry = bySub.getOrPut(mapped.subKey) {
-                                mapped.subName to mutableListOf()
+                                ChannelFilter.label(mapped) to mutableListOf()
                             }
                             if (entry.second.none { it.streamUrl == channel.streamUrl }) {
                                 entry.second.add(channel)
